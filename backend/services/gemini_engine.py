@@ -3,7 +3,17 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel
 
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+MODEL_PRIORITY = [
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-3.5-flash-lite",
+    "gemini-4-hydrogen",
+    "gemini-2.0-flash",
+]
+
+
+def _get_client() -> genai.Client:
+    return genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
 
 class PhotoAudit(BaseModel):
@@ -22,10 +32,16 @@ class MultilingualListing(BaseModel):
     seo_tags: list[str]
 
 
-def _generate_structured(models: list[str], contents: list, schema: type[BaseModel]):
-    """Tries each Gemini model in order, automatically falling back on 503/429 spikes."""
+class ProductAnalysis(BaseModel):
+    audit: PhotoAudit
+    listing: MultilingualListing
+
+
+def _generate_structured(contents: list, schema: type[BaseModel], models: list[str] | None = None):
+    """Tries reliable Gemini models in order and returns (parsed_result, model_name)."""
+    client = _get_client()
     last_error = None
-    for model_name in models:
+    for model_name in (models or MODEL_PRIORITY):
         try:
             response = client.models.generate_content(
                 model=model_name,
@@ -36,48 +52,41 @@ def _generate_structured(models: list[str], contents: list, schema: type[BaseMod
                 ),
             )
             if response.parsed is not None:
-                return response.parsed
+                return response.parsed, model_name
         except Exception as exc:
             last_error = exc
-            print(f"[KarigarLens] {model_name} failed ({type(exc).__name__}): trying fallback...")
+            print(f"[KarigarLens] {model_name} failed ({type(exc).__name__}): {exc}")
     raise last_error
 
 
-def audit_product_photo(image_bytes: bytes, mime_type: str = "image/jpeg") -> PhotoAudit:
-    """Fast photo quality gate using Gemini 3.5 Flash-Lite with fallback."""
-    return _generate_structured(
-        models=["gemini-3.5-flash-lite", "gemini-4-hydrogen"],
-        contents=[
-            types.Part.from_bytes(data=image_bytes, mime_type=mime_type),
-            "Audit this product photo for e-commerce readiness: lighting (1-10), background clutter, and studio cleanup need.",
-        ],
-        schema=PhotoAudit,
-    )
-
-
-def generate_artisan_listing(
+def analyze_product(
     image_bytes: bytes, voice_transcript: str, mime_type: str = "image/jpeg"
-) -> MultilingualListing:
-    """Generates structured English, Bengali, and Hindi listing with automatic model fallback."""
+) -> tuple[ProductAnalysis, str]:
+    """Runs photo audit + EN/BN/HI catalog generation in a single fast Gemini call."""
     prompt = (
         f"Seller voice note: '{voice_transcript}'. "
-        "Inspect the product image and generate a compelling e-commerce listing in English, Bengali, and Hindi "
-        "with fair INR pricing guidance and concise SEO tags."
+        "1) Audit this product photo for e-commerce readiness: lighting_score (1-10), "
+        "background_clutter (bool), needs_studio_cleanup (bool), and a concise improvement_tip. "
+        "2) Generate a compelling e-commerce listing in English (title_en, description_en), "
+        "Bengali (description_bn), and Hindi (description_hi) with fair suggested_price_inr and 3-5 seo_tags."
     )
     return _generate_structured(
-        models=["gemini-4-hydrogen", "gemini-3.5-flash-lite"],
         contents=[
             types.Part.from_bytes(data=image_bytes, mime_type=mime_type),
             prompt,
         ],
-        schema=MultilingualListing,
+        schema=ProductAnalysis,
     )
 
 
 def embed_product_for_search(text_summary: str) -> list[float]:
-    """Generates multimodal-compatible search vectors using Gemini Embedding 2."""
-    result = client.models.embed_content(
-        model="gemini-embedding-2",
-        contents=text_summary,
-    )
-    return result.embeddings[0].values
+    """Generates search vectors with fallback across Gemini embedding models."""
+    client = _get_client()
+    last_error = None
+    for model_name in ("gemini-embedding-001", "gemini-embedding-2", "text-embedding-004"):
+        try:
+            result = client.models.embed_content(model=model_name, contents=text_summary)
+            return result.embeddings[0].values
+        except Exception as exc:
+            last_error = exc
+    raise last_error
