@@ -35,6 +35,7 @@ class MultilingualListing(BaseModel):
 class ProductAnalysis(BaseModel):
     audit: PhotoAudit
     listing: MultilingualListing
+    bg_scene_prompt: str
 
 
 def _generate_structured(contents: list, schema: type[BaseModel], models: list[str] | None = None):
@@ -60,15 +61,23 @@ def _generate_structured(contents: list, schema: type[BaseModel], models: list[s
 
 
 def analyze_product(
-    image_bytes: bytes, voice_transcript: str, mime_type: str = "image/jpeg"
+    image_bytes: bytes,
+    voice_transcript: str,
+    price_inr: str = "250",
+    mime_type: str = "image/jpeg",
 ) -> tuple[ProductAnalysis, str]:
-    """Runs photo audit + EN/BN/HI catalog generation in a single fast Gemini call."""
+    """Runs photo audit, EN/BN/HI listing, and price-matched scene prompt in one Gemini call."""
     prompt = (
-        f"Seller voice note: '{voice_transcript}'. "
-        "1) Audit this product photo for e-commerce readiness: lighting_score (1-10), "
-        "background_clutter (bool), needs_studio_cleanup (bool), and a concise improvement_tip. "
-        "2) Generate a compelling e-commerce listing in English (title_en, description_en), "
-        "Bengali (description_bn), and Hindi (description_hi) with fair suggested_price_inr and 3-5 seo_tags."
+        f"Seller note: '{voice_transcript}'. Target selling price: INR {price_inr}. "
+        "1) Audit this product photo: lighting_score (1-10), background_clutter (bool), "
+        "needs_studio_cleanup (bool), and a concise improvement_tip. "
+        "2) Generate an e-commerce listing in English (title_en, description_en), "
+        "Bengali (description_bn), and Hindi (description_hi) with suggested_price_inr and 3-5 seo_tags. "
+        "3) Write bg_scene_prompt: a short 6 to 10 word English photography background scene "
+        "(ONLY plain letters and spaces, NO punctuation) suitable for BOTH the product type and the INR price tier. "
+        "Under INR 500 use warm authentic everyday settings like sunlit rustic wooden table; "
+        "INR 500 to 1500 use modern lifestyle settings like sleek matte desk or minimalist linen surface; "
+        "above INR 1500 use luxury boutique settings like cream marble pedestal with warm golden studio lighting."
     )
     return _generate_structured(
         contents=[
