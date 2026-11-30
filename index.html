@@ -30,7 +30,12 @@
   <nav class="sticky top-0 z-40 backdrop-blur-md bg-slate-950/90 border-b border-slate-800/80">
     <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <img src="logo.png" alt="KarigarLens" class="w-9 h-9 rounded-xl object-cover shadow-sm" />
+        <img
+          src="logo.png"
+          alt="KarigarLens"
+          class="w-9 h-9 rounded-xl object-cover shadow-sm"
+          onerror="if(!this.dataset.t){this.dataset.t='1';this.src='logo.jpeg';}else if(this.dataset.t==='1'){this.dataset.t='2';this.src='logo.jpg';}else{this.outerHTML='<div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center font-bold text-slate-950 text-lg">K</div>';}"
+        />
         <span class="font-bold text-lg tracking-tight">Karigar<span class="text-amber-400">Lens</span></span>
       </div>
       <div class="flex items-center gap-2 text-xs">
@@ -155,4 +160,361 @@
               <h3 class="font-bold text-sm">Product Listing</h3>
               <div class="flex gap-1 text-xs">
                 <button onclick="switchLang('en')" id="tab-en" class="lang-tab px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-semibold">EN</button>
-                <button onclick="switchLang
+                <button onclick="switchLang('bn')" id="tab-bn" class="lang-tab px-2.5 py-1 rounded-md bg-slate-800 text-slate-300">বাংলা</button>
+                <button onclick="switchLang('hi')" id="tab-hi" class="lang-tab px-2.5 py-1 rounded-md bg-slate-800 text-slate-300">हिन्दी</button>
+              </div>
+            </div>
+            <h4 id="listingTitle" class="font-bold text-amber-300 text-base">Handcrafted Krishnanagar Terracotta Tea Cups (Set of 4)</h4>
+            <p id="listingDesc" class="text-xs text-slate-300 mt-2 leading-relaxed">
+              Authentic handmade Bengali clay kulhads fired in traditional kilns. Naturally enhances chai aroma, eco-friendly, reusable, and crafted by local artisans.
+            </p>
+            <div id="listingTags" class="flex flex-wrap gap-1.5 mt-3"></div>
+          </div>
+          <button onclick="copyListing()" id="copyBtn" class="mt-4 w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold transition">Copy Listing Text</button>
+        </div>
+
+        <!-- WhatsApp Flyer -->
+        <div class="md:col-span-5 bg-slate-900/80 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <h3 class="font-bold text-sm mb-2">WhatsApp Catalog Card</h3>
+            <canvas id="flyerCanvas" width="540" height="540" class="w-full rounded-xl border border-slate-700 bg-slate-950"></canvas>
+            <img id="liveFlyerImg" alt="WhatsApp Catalog Card" class="hidden w-full aspect-square object-cover rounded-xl border border-slate-700 bg-slate-950" />
+          </div>
+          <button onclick="downloadFlyer()" class="mt-3 w-full py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">Download Flyer</button>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
+    KarigarLens • Built for local artisans & small businesses
+  </footer>
+
+  <script>
+    const API_BASE = "https://karigarlens.onrender.com";
+
+    const SAMPLES = {
+      cup: {
+        name: "Terracotta Tea Cups (Set of 4)",
+        price: "150",
+        lighting: 4,
+        color: "#c26d47",
+        icon: "🏺",
+        voice: "হাতে তৈরি কৃষ্ণনগরের মাটির চায়ের কাপ, ৪ পিস সেট, দাম ১৫০ টাকা",
+        copy: {
+          en: { title: "Handcrafted Krishnanagar Terracotta Tea Cups (Set of 4)", desc: "Authentic handmade Bengali clay kulhads fired in traditional kilns. Naturally enhances chai aroma, eco-friendly, reusable, and crafted directly by local artisans." },
+          bn: { title: "কৃষ্ণনগরের হাতে তৈরি মাটির চায়ের কাপ (৪ পিস সেট)", desc: "ঐতিহ্যবাহী ভাটায় পোড়ানো খাঁটি বাংলার মাটির ভাঁড়। চায়ের স্বাদ ও গন্ধ বাড়ায়, পরিবেশবান্ধব এবং সরাসরি স্থানীয় শিল্পীদের হাতে তৈরি।" },
+          hi: { title: "कृष्णनगर के हस्तनिर्मित मिट्टी के चाय कप (4 पीस सेट)", desc: "पारंपरिक भट्ठे में पके असली बंगाली मिट्टी के कुल्हड़। चाय की खुशबू बढ़ाते हैं, पर्यावरण के अनुकूल और स्थानीय कारीगरों द्वारा निर्मित।" }
+        },
+        tags: ["HandmadeInBengal", "TerracottaCraft", "EcoFriendlyChai"]
+      },
+      saree: {
+        name: "Pure Cotton Kantha Stitch Saree",
+        price: "1850",
+        lighting: 5,
+        color: "#b91c1c",
+        icon: "🧣",
+        voice: "হাতে সেলাই করা শান্তিনিকেতনের কাঁথা স্টিচ সুতির শাড়ি, দাম ১৮৫০ টাকা",
+        copy: {
+          en: { title: "Santiniketan Hand-Embroidered Kantha Cotton Saree", desc: "Breathable pure Bengal cotton draped with intricate hand-stitched Kantha motifs. Directly sourced from rural women weavers." },
+          bn: { title: "শান্তিনিকেতনের হাতে বোনা কাঁথা স্টিচ সুতির শাড়ি", desc: "আরামদায়ক খাঁটি বাংলার সুতি কাপড়ে নিখুঁত হাতে সেলাই করা কাঁথা কাজ। সরাসরি গ্রামীণ মহিলা তাঁতিদের কাছ থেকে সংগৃহীত।" },
+          hi: { title: "शांतिनिकेतन हैंड-एम्ब्रॉयडर्ड कांथा कॉटन साड़ी", desc: "मुलायम शुद्ध बंगाल कॉटन पर बारीक हस्तनिर्मित कांथा कढ़ाई। सीधे ग्रामीण महिला बुनकरों से प्राप्त पारंपरिक कला।" }
+        },
+        tags: ["KanthaStitch", "BengalHandloom", "ArtisanDirect"]
+      },
+      diya: {
+        name: "Hand-Carved Brass Festive Diya",
+        price: "320",
+        lighting: 4,
+        color: "#d97706",
+        icon: "🪔",
+        voice: "হাতে খোদাই করা পিতলের প্রদীপ, পুজোর জন্য, দাম ৩২০ টাকা",
+        copy: {
+          en: { title: "Traditional Hand-Carved Solid Brass Festive Diya", desc: "Heavyweight artisan brass lamp with antique hand-engraved petals. Built for long-lasting festive lighting and sacred home decor." },
+          bn: { title: "ঐতিহ্যবাহী হাতে খোদাই করা খাঁটি পিতলের প্রদীপ", desc: "নিখুঁত নকশা করা ভারী পিতলের প্রদীপ। পুজো, দীপাবলি এবং ঘরের সাজসজ্জার জন্য দীর্ঘস্থায়ী হস্তশিল্প।" },
+          hi: { title: "पारंपरिक हस्त-नक्काशीदार शुद्ध पीतल का दीया", desc: "सुंदर पारंपरिक नक्काशी के साथ भारी पीतल का दीपक। पूजा और त्योहारों की सजावट के लिए कारीगरों द्वारा तैयार।" }
+        },
+        tags: ["BrassArtisan", "FestiveDecor", "VocalForLocal"]
+      }
+    };
+
+    let currentLang = "en";
+    let selectedFile = null;
+    let liveFlyerUrl = null;
+    let activeListing = SAMPLES.cup.copy;
+
+    function createSampleCanvas(sample, isStudio) {
+      const c = document.createElement("canvas");
+      c.width = 800; c.height = 500;
+      const ctx = c.getContext("2d");
+      if (!isStudio) {
+        ctx.fillStyle = "#2b2520"; ctx.fillRect(0, 0, 800, 500);
+        ctx.fillStyle = "#3f362d"; ctx.fillRect(0, 290, 800, 210);
+        ctx.fillStyle = "#1f2937"; ctx.fillRect(40, 60, 160, 180);
+        ctx.fillStyle = "#4b5563"; ctx.fillRect(610, 80, 150, 200);
+      } else {
+        const bg = ctx.createRadialGradient(400, 210, 40, 400, 250, 460);
+        bg.addColorStop(0, "#fffbeb"); bg.addColorStop(0.55, "#fde68a"); bg.addColorStop(1, "#f59e0b");
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, 800, 500);
+        ctx.fillStyle = "#fef3c7"; ctx.fillRect(0, 325, 800, 175);
+      }
+      ctx.save();
+      ctx.translate(400, 245);
+      ctx.fillStyle = sample.color;
+      ctx.beginPath(); ctx.roundRect(-105, -105, 210, 210, 42); ctx.fill();
+      ctx.font = "110px serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(sample.icon, 0, 8);
+      ctx.restore();
+      return c.toDataURL("image/png");
+    }
+
+    function renderLocalFlyer(imgUrl, title, price) {
+      liveFlyerUrl = null;
+      document.getElementById("liveFlyerImg").classList.add("hidden");
+      const canvas = document.getElementById("flyerCanvas");
+      canvas.classList.remove("hidden");
+      const ctx = canvas.getContext("2d");
+      const img = new Image();
+      img.onload = () => {
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, 540, 540);
+        ctx.drawImage(img, 0, 0, 540, 385);
+        ctx.fillStyle = "#111827"; ctx.fillRect(0, 385, 540, 155);
+        ctx.fillStyle = "#fbbf24"; ctx.fillRect(0, 385, 540, 5);
+        ctx.fillStyle = "#ffffff"; ctx.font = "bold 22px system-ui, sans-serif";
+        ctx.fillText(title.slice(0, 34), 24, 430);
+        ctx.fillStyle = "#94a3b8"; ctx.font = "15px system-ui, sans-serif";
+        ctx.fillText("Handcrafted Local Artisan Direct • Order on WhatsApp", 24, 462);
+        ctx.fillStyle = "#f59e0b"; ctx.beginPath(); ctx.roundRect(24, 480, 140, 42, 10); ctx.fill();
+        ctx.fillStyle = "#0f172a"; ctx.font = "bold 22px system-ui, sans-serif";
+        ctx.fillText(`₹${price}`, 44, 509);
+        ctx.fillStyle = "#94a3b8"; ctx.font = "13px system-ui, sans-serif";
+        ctx.fillText("KarigarLens", 435, 508);
+      };
+      img.src = imgUrl;
+    }
+
+    function loadCloudinaryWithRetry(imgEl, url, fallbackUrl, onDone, attempt = 0) {
+      const separator = url.includes("?") ? "&" : "?";
+      const target = attempt === 0 ? url : `${url}${separator}retry=${attempt}&t=${Date.now()}`;
+      imgEl.onload = () => { if (onDone) onDone(true); };
+      imgEl.onerror = () => {
+        if (attempt < 5) {
+          setTimeout(() => loadCloudinaryWithRetry(imgEl, url, fallbackUrl, onDone, attempt + 1), 2500);
+        } else {
+          if (fallbackUrl) imgEl.src = fallbackUrl;
+          if (onDone) onDone(false);
+        }
+      };
+      imgEl.src = target;
+    }
+
+    function loadSample(key) {
+      selectedFile = null;
+      const s = SAMPLES[key];
+      document.getElementById("fileNameTag").textContent = `Sample: ${s.name.slice(0, 18)}`;
+      document.getElementById("voiceText").value = s.voice;
+      document.getElementById("priceInput").value = s.price;
+      const beforeUrl = createSampleCanvas(s, false);
+      const afterUrl = createSampleCanvas(s, true);
+      document.getElementById("beforeImg").src = beforeUrl;
+      document.getElementById("afterImg").src = afterUrl;
+      activeListing = s.copy;
+      document.getElementById("metricLighting").textContent = `${s.lighting} / 10`;
+      document.getElementById("metricClutter").textContent = "High";
+      document.getElementById("metricPrice").textContent = `₹${s.price}`;
+      renderTags(s.tags);
+      switchLang(currentLang);
+      renderLocalFlyer(afterUrl, s.name, s.price);
+    }
+
+    function renderTags(tags) {
+      document.getElementById("listingTags").innerHTML = (tags || [])
+        .map(t => `<span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">#${String(t).replace(/^#/, "")}</span>`)
+        .join("");
+    }
+
+    function switchLang(lang) {
+      currentLang = lang;
+      const c = activeListing[lang] || activeListing.en;
+      document.getElementById("listingTitle").textContent = c.title;
+      document.getElementById("listingDesc").textContent = c.desc;
+      ["en", "bn", "hi"].forEach(l => {
+        document.getElementById(`tab-${l}`).className = l === lang
+          ? "lang-tab px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-semibold"
+          : "lang-tab px-2.5 py-1 rounded-md bg-slate-800 text-slate-300";
+      });
+    }
+
+    function setVoice(text, price) {
+      document.getElementById("voiceText").value = text;
+      if (price) document.getElementById("priceInput").value = price;
+    }
+
+    function startVoice() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { alert("Voice input is not supported in this browser — type your note instead."); return; }
+      const rec = new SR();
+      rec.lang = "en-IN";
+      const btn = document.getElementById("micBtn");
+      btn.textContent = "Listening...";
+      rec.onresult = (e) => {
+        document.getElementById("voiceText").value = e.results[0][0].transcript;
+        btn.textContent = "🎙 Speak";
+      };
+      rec.onerror = () => { btn.textContent = "🎙 Speak"; };
+      rec.start();
+    }
+
+    async function compressToJpeg(blobOrFile, maxDim = 640, quality = 0.72) {
+      try {
+        const bitmap = await createImageBitmap(blobOrFile);
+        const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(bitmap.width * scale);
+        canvas.height = Math.round(bitmap.height * scale);
+        canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        const compressedBlob = await new Promise(resolve =>
+          canvas.toBlob(resolve, "image/jpeg", quality)
+        );
+        return new File([compressedBlob], "product.jpg", { type: "image/jpeg" });
+      } catch {
+        return blobOrFile;
+      }
+    }
+
+    async function getUploadBlob() {
+      if (selectedFile) return await compressToJpeg(selectedFile);
+      const res = await fetch(document.getElementById("beforeImg").src);
+      const blob = await res.blob();
+      return await compressToJpeg(blob);
+    }
+
+    async function runLivePipeline() {
+      const btn = document.getElementById("runBtn");
+      const overlay = document.getElementById("studioLoadingOverlay");
+      const overlayText = document.getElementById("studioLoadingText");
+      btn.disabled = true;
+      btn.textContent = "Creating storefront...";
+      overlay.classList.remove("hidden");
+      overlayText.textContent = "Enhancing photo and generating listing...";
+
+      try {
+        const fileToUpload = await getUploadBlob();
+        const formData = new FormData();
+        formData.append("image", fileToUpload);
+        formData.append("voice_transcript", document.getElementById("voiceText").value.trim() || "Handcrafted local artisan product");
+        formData.append("price_inr", document.getElementById("priceInput").value.trim() || "250");
+
+        const response = await fetch(`${API_BASE}/api/transform`, {
+          method: "POST",
+          body: formData
+        });
+
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+
+        if (data.audit) {
+          document.getElementById("metricLighting").textContent = `${data.audit.lighting_score} / 10`;
+          document.getElementById("metricClutter").textContent = data.audit.background_clutter ? "High" : "Low";
+          if (data.audit.improvement_tip) {
+            document.getElementById("auditTipText").textContent = `Photo tip: ${data.audit.improvement_tip}`;
+          }
+        }
+
+        if (data.listing) {
+          const cleanPrice = String(data.listing.suggested_price_inr || document.getElementById("priceInput").value).replace(/^₹/, "");
+          document.getElementById("metricPrice").textContent = `₹${cleanPrice}`;
+          activeListing = {
+            en: { title: data.listing.title_en, desc: data.listing.description_en },
+            bn: { title: data.listing.title_en, desc: data.listing.description_bn },
+            hi: { title: data.listing.title_en, desc: data.listing.description_hi }
+          };
+          renderTags(data.listing.seo_tags);
+          switchLang(currentLang);
+        }
+
+        if (data.media?.studio_url) {
+          overlayText.textContent = "Rendering studio background...";
+          loadCloudinaryWithRetry(
+            document.getElementById("afterImg"),
+            data.media.studio_url,
+            data.media.original_url,
+            () => {
+              overlay.classList.add("hidden");
+              setSlider(22);
+            }
+          );
+        } else {
+          overlay.classList.add("hidden");
+        }
+
+        if (data.media?.whatsapp_flyer_url) {
+          liveFlyerUrl = data.media.whatsapp_flyer_url;
+          const flyerEl = document.getElementById("liveFlyerImg");
+          loadCloudinaryWithRetry(
+            flyerEl,
+            data.media.whatsapp_flyer_url,
+            data.media.studio_url || data.media.original_url,
+            () => {
+              document.getElementById("flyerCanvas").classList.add("hidden");
+              flyerEl.classList.remove("hidden");
+            }
+          );
+        }
+      } catch (err) {
+        console.error(err);
+        overlay.classList.add("hidden");
+        alert("Server is waking up — please click Create Storefront Listing again in a few seconds.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Create Storefront Listing";
+      }
+    }
+
+    function setSlider(val) {
+      document.getElementById("baSlider").value = val;
+      document.getElementById("beforeImg").style.clipPath = `inset(0 ${100 - val}% 0 0)`;
+      document.getElementById("sliderLine").style.left = `${val}%`;
+    }
+
+    document.getElementById("baSlider").addEventListener("input", (e) => setSlider(e.target.value));
+
+    document.getElementById("photoInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      selectedFile = file;
+      document.getElementById("fileNameTag").textContent = file.name;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById("beforeImg").src = ev.target.result;
+        document.getElementById("afterImg").src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function copyListing() {
+      const text = `${document.getElementById("listingTitle").textContent}\n\n${document.getElementById("listingDesc").textContent}`;
+      navigator.clipboard.writeText(text);
+      const btn = document.getElementById("copyBtn");
+      btn.textContent = "Copied!";
+      setTimeout(() => btn.textContent = "Copy Listing Text", 1800);
+    }
+
+    function downloadFlyer() {
+      if (liveFlyerUrl) {
+        window.open(liveFlyerUrl, "_blank");
+        return;
+      }
+      const link = document.createElement("a");
+      link.download = "KarigarLens-catalog-card.png";
+      link.href = document.getElementById("flyerCanvas").toDataURL("image/png");
+      link.click();
+    }
+
+    loadSample("cup");
+    fetch(`${API_BASE}/health`).catch(() => {});
+    setInterval(() => fetch(`${API_BASE}/health`).catch(() => {}), 4 * 60 * 1000);
+  </script>
+</body>
+</html>
