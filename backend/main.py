@@ -9,8 +9,8 @@ load_dotenv()
 
 app = FastAPI(
     title="KarigarLens API",
-    description="10-Second Voice-to-Storefront AI Studio powered by Google Gemini & Cloudinary",
-    version="0.3.0",
+    description="Voice-to-Storefront Studio powered by Google Gemini & Cloudinary",
+    version="0.4.0",
 )
 
 app.add_middleware(
@@ -35,10 +35,10 @@ def _has_cloudinary_keys() -> bool:
 
 def _fallback_audit() -> dict:
     return {
-        "lighting_score": 4,
+        "lighting_score": 5,
         "background_clutter": True,
         "needs_studio_cleanup": True,
-        "improvement_tip": "Dim lighting and cluttered backdrop detected; triggering Cloudinary studio upgrade.",
+        "improvement_tip": "Adjust lighting and place the item on a clean surface matching its style.",
     }
 
 
@@ -51,6 +51,18 @@ def _fallback_listing(voice_transcript: str, price_inr: str) -> dict:
         "suggested_price_inr": f"₹{price_inr}",
         "seo_tags": ["#HandmadeInIndia", "#VocalForLocal", "#KarigarLens"],
     }
+
+
+def _fallback_bg_prompt(price_inr: str) -> str:
+    try:
+        amount = float("".join(ch for ch in str(price_inr) if ch.isdigit() or ch == ".") or 250)
+    except ValueError:
+        amount = 250
+    if amount >= 1500:
+        return "luxury cream marble pedestal with warm golden boutique lighting"
+    if amount >= 500:
+        return "modern minimalist matte tabletop with soft directional studio lighting"
+    return "warm sunlit rustic wooden table with soft natural morning light"
 
 
 @app.get("/")
@@ -95,29 +107,35 @@ async def transform_product(
     errors = {}
     gemini_model_used = None
 
-    # --- 1. Gemini Pipeline (Single Combined Call) ---
+    # --- 1. Gemini Pipeline (Audit + Multilingual Listing + Price-Aware Scene Prompt) ---
     if _has_gemini_key():
         try:
             from services.gemini_engine import analyze_product
 
             analysis, gemini_model_used = analyze_product(
-                image_bytes, voice_transcript=voice_transcript, mime_type=mime_type
+                image_bytes,
+                voice_transcript=voice_transcript,
+                price_inr=price_inr,
+                mime_type=mime_type,
             )
             audit = analysis.audit.model_dump()
             listing = analysis.listing.model_dump()
+            bg_scene_prompt = analysis.bg_scene_prompt
             gemini_mode = "live"
         except Exception as exc:
             traceback.print_exc()
             errors["gemini"] = f"{type(exc).__name__}: {exc}"
             audit = _fallback_audit()
             listing = _fallback_listing(voice_transcript, price_inr)
+            bg_scene_prompt = _fallback_bg_prompt(price_inr)
             gemini_mode = "fallback_on_error"
     else:
         audit = _fallback_audit()
         listing = _fallback_listing(voice_transcript, price_inr)
+        bg_scene_prompt = _fallback_bg_prompt(price_inr)
         gemini_mode = "preview_no_api_key"
 
-    # --- 2. Cloudinary Pipeline ---
+    # --- 2. Cloudinary Pipeline (Enhance + Contextual Background Replacement) ---
     if _has_cloudinary_keys():
         tmp_path = None
         try:
@@ -132,6 +150,7 @@ async def transform_product(
                 file_path=tmp_path,
                 title=listing["title_en"][:30],
                 price_inr=price_inr,
+                bg_scene_prompt=bg_scene_prompt,
             )
             cloudinary_mode = "live"
         except Exception as exc:
@@ -159,6 +178,7 @@ async def transform_product(
     return {
         "mode": {"gemini": gemini_mode, "cloudinary": cloudinary_mode},
         "gemini_model_used": gemini_model_used,
+        "bg_scene_prompt": bg_scene_prompt,
         "errors": errors or None,
         "audit": audit,
         "listing": listing,
