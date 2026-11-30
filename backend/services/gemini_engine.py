@@ -45,7 +45,9 @@ class ProductAnalysis(BaseModel):
     audit: PhotoAudit
     listing: MultilingualListing
     bg_scene_prompt: str
-    obstructing_objects: str
+    replace_from: str
+    replace_to: str
+    preserve_geometry: bool
 
 
 def _generate_structured(contents: list, schema: type[BaseModel], models: list[str] | None = None):
@@ -102,20 +104,29 @@ def analyze_product(
     price_inr: str = "250",
     mime_type: str = "image/jpeg",
 ) -> tuple[ProductAnalysis, str]:
-    """Runs photo audit, EN/BN/HI listing, scene prompt, and obstruction check in one Gemini call."""
+    """Runs photo audit, EN/BN/HI listing, scene prompt, and generative retouch plan in one call."""
     prompt = (
         f"Seller note: '{voice_transcript}'. Target selling price: INR {price_inr}. "
         "1) Audit this product photo: lighting_score (1-10), background_clutter (bool), "
         "needs_studio_cleanup (bool), and a concise improvement_tip. "
         "2) Generate an e-commerce listing in English (title_en, description_en), "
         "Bengali (description_bn), and Hindi (description_hi) with suggested_price_inr and 3-5 seo_tags. "
-        "3) Write bg_scene_prompt: a short 6 to 10 word English photography background scene "
-        "(ONLY plain letters and spaces, NO punctuation) suitable for BOTH the product type and the INR price tier. "
-        "Under INR 500 use warm authentic everyday settings like sunlit rustic wooden table; "
-        "INR 500 to 1500 use modern lifestyle settings like sleek matte desk or minimalist linen surface; "
-        "above INR 1500 use luxury boutique settings like cream marble pedestal with warm golden studio lighting. "
-        "4) Write obstructing_objects: if hands, arms, fingers, legs, or unwanted objects touch or block the product, "
-        "list them in 2-4 plain words (e.g. 'human hands and arms'); otherwise return an empty string ''."
+        "3) Write bg_scene_prompt: a 6 to 10 word English photography background scene "
+        "(ONLY plain letters and spaces, NO punctuation) suitable for BOTH the product type and INR price tier. "
+        "Under INR 500: warm rustic wooden table or natural craft shelf; "
+        "INR 500 to 1500: sleek modern matte desk or minimalist linen surface; "
+        "above INR 1500: luxury marble pedestal with warm boutique lighting. "
+        "4) Plan ONE generative retouch using replace_from, replace_to, and preserve_geometry (ONLY plain letters and spaces): "
+        "- Case A (Hands, arms, fingers, or people touching/inside the product): set replace_from to 'human hands and arms', "
+        "set replace_to to a tasteful decorative replacement fitting the product (for example for a pot or vase: "
+        "'fresh orange marigold flowers and green leaves arranged neatly inside the clean clay rim'; "
+        "for other items: 'clean finished product edge with subtle craft accent'), and set preserve_geometry to false. "
+        "- Case B (No hands/people, but the product has dust, dirt, dents, scratches, smudges, or dull lighting): "
+        "set replace_from to a 2 to 4 word name of the product (e.g. 'earbuds and charging case'), "
+        "set replace_to to a 7 to 12 word brand-new flawless studio version keeping the exact original colors and key features "
+        "(e.g. 'brand new spotless smooth matte dark navy gaming earbuds case with glowing blue LED'), "
+        "and set preserve_geometry to true. "
+        "- Case C (Already spotless and unobstructed): set replace_from and replace_to to empty string '' and preserve_geometry to true."
     )
     return _generate_structured(
         contents=[
@@ -130,24 +141,30 @@ def generate_studio_image(
     image_bytes: bytes,
     bg_scene_prompt: str,
     price_inr: str = "250",
-    obstructing_objects: str = "",
+    replace_from: str = "",
+    replace_to: str = "",
+    preserve_geometry: bool = True,
     mime_type: str = "image/jpeg",
 ) -> tuple[bytes, str, str]:
-    """Uses Gemini image editing to clean dust, remove hands/obstructions, relight, and restyle the scene."""
+    """Uses Gemini image editing to remove dents/dust, replace hand areas with clean design, and restyle."""
     client = _get_client()
-    remove_clause = (
-        f"Completely remove any {obstructing_objects} touching, holding, or overlapping the product, "
-        "and naturally reconstruct the hidden edges and rim of the product. "
-        if obstructing_objects.strip()
-        else ""
-    )
+    if replace_from.strip() and replace_to.strip() and not preserve_geometry:
+        retouch_clause = (
+            f"Completely remove any {replace_from} touching or entering the product, "
+            f"and replace that area naturally with {replace_to} while completing the product's rim and pattern cleanly. "
+        )
+    else:
+        retouch_clause = (
+            "Completely restore the product surface to brand-new factory condition: "
+            "remove all dust particles, dents, scuffs, scratches, lint, smudges, and harsh flash glare. "
+        )
+
     edit_prompt = (
-        "Transform this raw phone photo into a crisp, commercial e-commerce studio product photograph. "
-        "Keep the exact same product design, shape, colors, textures, and key features completely faithful to the original. "
-        "Deep-clean the entire product surface: remove all dust particles, lint, smudges, dirt, scratches, and harsh camera flash glare. "
-        f"{remove_clause}"
-        f"Place the cleaned product naturally onto this background scene tailored for an INR {price_inr} item: {bg_scene_prompt}. "
-        "Apply balanced professional studio lighting, realistic soft contact shadows, sharp focus, and rich natural colors. "
+        "Transform this raw phone photo into an ultra-sharp, commercial e-commerce studio product photograph. "
+        "Keep the exact same product design, proportions, colors, and signature features faithful to the original. "
+        f"{retouch_clause}"
+        f"Place the restored product naturally onto this background scene tailored for an INR {price_inr} item: {bg_scene_prompt}. "
+        "Use crisp studio lighting, natural soft contact shadows, smooth textures, and rich balanced colors. "
         "Do not add any text, labels, borders, or watermarks."
     )
 
