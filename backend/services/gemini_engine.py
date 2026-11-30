@@ -51,6 +51,11 @@ class ProductAnalysis(BaseModel):
     preserve_geometry: bool
 
 
+class QuickPrompt(BaseModel):
+    product_prompt: str
+    suggested_price_inr: str
+
+
 def _generate_structured(contents: list, schema: type[BaseModel], models: list[str] | None = None):
     """Tries reliable Gemini models in order and returns (parsed_result, model_name)."""
     client = _get_client()
@@ -202,6 +207,24 @@ def generate_studio_image(
             print(f"[KarigarLens] Image model {model_name} failed ({type(exc).__name__}): {exc}")
 
     raise last_error or RuntimeError("No Gemini image-editing model returned an image.")
+
+
+def describe_product_quick(image_bytes: bytes, mime_type: str = "image/jpeg") -> QuickPrompt:
+    """Fast vision call to auto-fill product details and suggested price on photo upload."""
+    prompt = (
+        "Look at this product photo. "
+        "1) Write product_prompt: a clear, concise 1-sentence seller description in English "
+        "(8 to 15 words) naming the exact product, material/style, and key visual features. "
+        "2) Write suggested_price_inr: a realistic Indian market selling price as plain digits only (e.g. '450' or '899')."
+    )
+    result, _ = _generate_structured(
+        contents=[
+            types.Part.from_bytes(data=image_bytes, mime_type=mime_type),
+            prompt,
+        ],
+        schema=QuickPrompt,
+    )
+    return result
 
 
 def embed_product_for_search(text_summary: str) -> list[float]:
