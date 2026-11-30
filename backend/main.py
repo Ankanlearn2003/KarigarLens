@@ -10,7 +10,7 @@ load_dotenv()
 app = FastAPI(
     title="KarigarLens API",
     description="Voice-to-Storefront Studio powered by Google Gemini & Cloudinary",
-    version="0.6.0",
+    version="0.6.1",
 )
 
 app.add_middleware(
@@ -43,9 +43,11 @@ def _fallback_audit() -> dict:
 
 
 def _fallback_listing(voice_transcript: str, price_inr: str) -> dict:
+    note = f" Seller note: {voice_transcript}" if voice_transcript.strip() else ""
     return {
         "title_en": "Handcrafted Local Artisan Product",
-        "description_en": f"Authentic handmade item crafted by local artisans. Seller note: {voice_transcript}",
+        "short_title": "Local Artisan Product",
+        "description_en": f"Authentic handmade item crafted by local artisans.{note}",
         "description_bn": "স্থানীয় শিল্পীদের হাতে তৈরি খাঁটি হস্তশিল্প। সরাসরি কারিগরের কাছ থেকে সংগৃহীত।",
         "description_hi": "स्थानीय कारीगरों द्वारा हस्तनिर्मित प्रामाणिक उत्पाद। सीधे कलाकार से प्राप्त।",
         "suggested_price_inr": f"₹{price_inr}",
@@ -99,7 +101,7 @@ def list_available_models():
 @app.post("/api/transform")
 async def transform_product(
     image: UploadFile = File(...),
-    voice_transcript: str = Form("Handcrafted local artisan product, Rs 250"),
+    voice_transcript: str = Form(""),
     price_inr: str = Form("250"),
 ):
     image_bytes = await image.read()
@@ -173,7 +175,7 @@ async def transform_product(
 
             media = upload_and_transform_product(
                 file_path=tmp_path,
-                title=listing["title_en"][:30],
+                title=listing.get("short_title") or listing["title_en"],
                 price_inr=price_inr,
                 bg_scene_prompt=bg_scene_prompt,
                 studio_image_bytes=studio_image_bytes,
