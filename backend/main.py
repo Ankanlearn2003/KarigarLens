@@ -10,7 +10,7 @@ load_dotenv()
 app = FastAPI(
     title="KarigarLens API",
     description="Voice-to-Storefront Studio powered by Google Gemini & Cloudinary",
-    version="0.5.0",
+    version="0.6.0",
 )
 
 app.add_middleware(
@@ -107,10 +107,12 @@ async def transform_product(
     errors = {}
     gemini_model_used = None
     image_model_used = None
-    obstructing_objects = ""
+    replace_from = ""
+    replace_to = ""
+    preserve_geometry = True
     studio_image_bytes = None
 
-    # --- 1. Gemini Vision Audit + Multilingual Listing + Price-Aware Scene Prompt ---
+    # --- 1. Gemini Vision Audit + Listing + Price-Aware Scene + Retouch Plan ---
     if _has_gemini_key():
         try:
             from services.gemini_engine import analyze_product
@@ -124,7 +126,9 @@ async def transform_product(
             audit = analysis.audit.model_dump()
             listing = analysis.listing.model_dump()
             bg_scene_prompt = analysis.bg_scene_prompt
-            obstructing_objects = analysis.obstructing_objects or ""
+            replace_from = analysis.replace_from or ""
+            replace_to = analysis.replace_to or ""
+            preserve_geometry = bool(analysis.preserve_geometry)
             gemini_mode = "live"
         except Exception as exc:
             traceback.print_exc()
@@ -134,7 +138,7 @@ async def transform_product(
             bg_scene_prompt = _fallback_bg_prompt(price_inr)
             gemini_mode = "fallback_on_error"
 
-        # --- 1b. Gemini Full Studio Image Retouch (Cleans dust, removes hands, relights product) ---
+        # --- 1b. Gemini Full Studio Image Retouch (if enabled on API key) ---
         try:
             from services.gemini_engine import generate_studio_image
 
@@ -142,7 +146,9 @@ async def transform_product(
                 image_bytes=image_bytes,
                 bg_scene_prompt=bg_scene_prompt,
                 price_inr=price_inr,
-                obstructing_objects=obstructing_objects,
+                replace_from=replace_from,
+                replace_to=replace_to,
+                preserve_geometry=preserve_geometry,
                 mime_type=mime_type,
             )
         except Exception as exc:
@@ -154,7 +160,7 @@ async def transform_product(
         bg_scene_prompt = _fallback_bg_prompt(price_inr)
         gemini_mode = "preview_no_api_key"
 
-    # --- 2. Cloudinary Delivery + WhatsApp Catalog Flyer (with GenAI Fallback) ---
+    # --- 2. Cloudinary Delivery + GenReplace/GenBgReplace/GenRestore ---
     if _has_cloudinary_keys():
         tmp_path = None
         try:
@@ -171,7 +177,9 @@ async def transform_product(
                 price_inr=price_inr,
                 bg_scene_prompt=bg_scene_prompt,
                 studio_image_bytes=studio_image_bytes,
-                obstructing_objects=obstructing_objects,
+                replace_from=replace_from,
+                replace_to=replace_to,
+                preserve_geometry=preserve_geometry,
             )
             cloudinary_mode = "live"
         except Exception as exc:
@@ -201,7 +209,11 @@ async def transform_product(
         "gemini_model_used": gemini_model_used,
         "image_model_used": image_model_used,
         "bg_scene_prompt": bg_scene_prompt,
-        "obstructing_objects": obstructing_objects,
+        "retouch_plan": {
+            "replace_from": replace_from,
+            "replace_to": replace_to,
+            "preserve_geometry": preserve_geometry,
+        },
         "errors": errors or None,
         "audit": audit,
         "listing": listing,
