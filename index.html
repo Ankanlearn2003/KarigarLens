@@ -360,7 +360,7 @@
       rec.start();
     }
 
-    async function compressToJpeg(blobOrFile, maxDim = 1024, quality = 0.8) {
+    async function compressToJpeg(blobOrFile, maxDim = 640, quality = 0.72) {
       try {
         const bitmap = await createImageBitmap(blobOrFile);
         const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
