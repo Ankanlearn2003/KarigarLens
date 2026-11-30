@@ -15,9 +15,9 @@ def _configure_cloudinary():
     )
 
 
-def _sanitize_prompt(prompt: str) -> str:
+def _sanitize_prompt(prompt: str, max_len: int = 90) -> str:
     cleaned = " ".join(re.sub(r"[^a-zA-Z0-9 ]+", " ", prompt or "").split())
-    return cleaned[:90] or "warm sunlit wooden tabletop with soft natural light"
+    return cleaned[:max_len]
 
 
 def _sanitize_overlay_text(text: str, max_len: int = 28) -> str:
@@ -31,9 +31,11 @@ def upload_and_transform_product(
     price_inr: str,
     bg_scene_prompt: str = "warm sunlit wooden tabletop with soft natural light",
     studio_image_bytes: bytes | None = None,
-    obstructing_objects: str = "",
+    replace_from: str = "",
+    replace_to: str = "",
+    preserve_geometry: bool = True,
 ) -> dict:
-    """Uploads raw photo + Gemini-retouched studio photo (or runs upgraded Cloudinary GenAI fallback)."""
+    """Uploads raw photo + Gemini studio image (or runs GenReplace + GenBgReplace + GenRestore)."""
     _configure_cloudinary()
 
     raw_upload = cloudinary.uploader.upload(
@@ -44,7 +46,9 @@ def upload_and_transform_product(
     public_id = raw_upload["public_id"]
     original_url = raw_upload["secure_url"]
 
-    safe_prompt = _sanitize_prompt(bg_scene_prompt)
+    safe_prompt = _sanitize_prompt(bg_scene_prompt) or "warm sunlit wooden tabletop with soft natural light"
+    safe_from = _sanitize_prompt(replace_from, max_len=50)
+    safe_to = _sanitize_prompt(replace_to, max_len=90)
     safe_title = _sanitize_overlay_text(title, max_len=26)
     safe_price = re.sub(r"[^0-9.,]", "", str(price_inr)) or "250"
 
@@ -61,7 +65,7 @@ def upload_and_transform_product(
         "y": 28,
     }
 
-    # Path A: Full Gemini-retouched studio photo uploaded to Cloudinary (instant load, dust & hands cleaned)
+    # Path A: Gemini image-to-image retouched photo uploaded directly to Cloudinary
     if studio_image_bytes:
         studio_tmp = None
         try:
@@ -83,8 +87,7 @@ def upload_and_transform_product(
             secure=True,
             transformation=[
                 {"width": 1000, "crop": "limit"},
-                {"effect": "sharpen:30"},
-                {"quality": "auto", "fetch_format": "auto"},
+                {"quality": "auto:best", "fetch_format": "auto"},
             ],
         )
 
@@ -94,7 +97,7 @@ def upload_and_transform_product(
             transformation=[
                 {"width": 900, "height": 900, "crop": "fill", "gravity": "auto"},
                 banner_overlay,
-                {"quality": "auto", "fetch_format": "auto"},
+                {"quality": "auto:best", "fetch_format": "auto"},
             ],
         )
 
@@ -106,37 +109,43 @@ def upload_and_transform_product(
             "studio_engine": "gemini_image_retouch",
         }
 
-    # Path B: Upgraded Cloudinary fallback (removes hands/obstructions or restores surface + scene replace + improve)
-    safe_remove = _sanitize_prompt(obstructing_objects) if obstructing_objects.strip() else ""
-    cleanup_step = (
-        {"effect": f"gen_remove:prompt_{safe_remove};multiple_true"}
-        if safe_remove
-        else {"effect": "gen_restore"}
-    )
+    # Path B: Full Cloudinary GenAI retouch chain (fixes dust/dents or replaces hand area + scene + restore)
+    studio_transforms = [{"width": 900, "crop": "limit"}]
+    if safe_from and safe_to:
+        mode_flag = ";preserve-geometry_true" if preserve_geometry else ";multiple_true"
+        studio_transforms.append(
+            {"effect": f"gen_replace:from_{safe_from};to_{safe_to}{mode_flag}"}
+        )
+    studio_transforms.extend([
+        {"effect": f"gen_background_replace:prompt_{safe_prompt}"},
+        {"effect": "gen_restore"},
+        {"effect": "enhance"},
+        {"quality": "auto:best", "fetch_format": "auto"},
+    ])
 
     studio_url, _ = cloudinary_url(
         public_id,
         secure=True,
-        transformation=[
-            {"width": 1000, "crop": "limit"},
-            cleanup_step,
-            {"effect": f"gen_background_replace:prompt_{safe_prompt}"},
-            {"effect": "improve"},
-            {"effect": "sharpen:50"},
-            {"quality": "auto", "fetch_format": "auto"},
-        ],
+        transformation=studio_transforms,
     )
+
+    flyer_transforms = [{"width": 900, "height": 900, "crop": "fill", "gravity": "auto"}]
+    if safe_from and safe_to:
+        mode_flag = ";preserve-geometry_true" if preserve_geometry else ";multiple_true"
+        flyer_transforms.append(
+            {"effect": f"gen_replace:from_{safe_from};to_{safe_to}{mode_flag}"}
+        )
+    flyer_transforms.extend([
+        {"effect": f"gen_background_replace:prompt_{safe_prompt}"},
+        {"effect": "enhance"},
+        banner_overlay,
+        {"quality": "auto:best", "fetch_format": "auto"},
+    ])
 
     whatsapp_flyer_url, _ = cloudinary_url(
         public_id,
         secure=True,
-        transformation=[
-            {"width": 900, "height": 900, "crop": "fill", "gravity": "auto"},
-            {"effect": f"gen_background_replace:prompt_{safe_prompt}"},
-            {"effect": "improve"},
-            banner_overlay,
-            {"quality": "auto", "fetch_format": "auto"},
-        ],
+        transformation=flyer_transforms,
     )
 
     return {
@@ -144,5 +153,5 @@ def upload_and_transform_product(
         "original_url": original_url,
         "studio_url": studio_url,
         "whatsapp_flyer_url": whatsapp_flyer_url,
-        "studio_engine": "cloudinary_genai_fallback",
+        "studio_engine": "cloudinary_gen_replace_restore",
     }
