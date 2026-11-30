@@ -34,6 +34,7 @@ class PhotoAudit(BaseModel):
 
 class MultilingualListing(BaseModel):
     title_en: str
+    short_title: str
     description_en: str
     description_bn: str
     description_hi: str
@@ -100,33 +101,39 @@ def _get_image_models() -> list[str]:
 
 def analyze_product(
     image_bytes: bytes,
-    voice_transcript: str,
+    voice_transcript: str = "",
     price_inr: str = "250",
     mime_type: str = "image/jpeg",
 ) -> tuple[ProductAnalysis, str]:
-    """Runs photo audit, EN/BN/HI listing, scene prompt, and generative retouch plan in one call."""
+    """Runs photo audit, EN/BN/HI listing, category+price scene prompt, and retouch plan in one call."""
+    seller_context = (
+        f"Seller note: '{voice_transcript}'."
+        if voice_transcript.strip()
+        else "No seller note provided; identify the exact product purely from the image."
+    )
     prompt = (
-        f"Seller note: '{voice_transcript}'. Target selling price: INR {price_inr}. "
+        f"{seller_context} Target selling price: INR {price_inr}. "
         "1) Audit this product photo: lighting_score (1-10), background_clutter (bool), "
         "needs_studio_cleanup (bool), and a concise improvement_tip. "
         "2) Generate an e-commerce listing in English (title_en, description_en), "
+        "short_title (a crisp 2 to 4 word English product name under 24 characters for a promo card), "
         "Bengali (description_bn), and Hindi (description_hi) with suggested_price_inr and 3-5 seo_tags. "
-        "3) Write bg_scene_prompt: a 6 to 10 word English photography background scene "
-        "(ONLY plain letters and spaces, NO punctuation) suitable for BOTH the product type and INR price tier. "
-        "Under INR 500: warm rustic wooden table or natural craft shelf; "
-        "INR 500 to 1500: sleek modern matte desk or minimalist linen surface; "
-        "above INR 1500: luxury marble pedestal with warm boutique lighting. "
+        "3) Write bg_scene_prompt: a 7 to 12 word English photography background scene "
+        "(ONLY plain letters and spaces, NO punctuation) tailored to BOTH the actual product category AND the INR price tier: "
+        "- For electronics, earbuds, gadgets, or gaming gear: NEVER use linen or rustic wood; use sleek dark slate or matte charcoal tech desk with subtle studio rim lighting and soft reflection (under INR 1500) or glossy dark obsidian studio pedestal with dramatic rim lighting (INR 1500+). "
+        "- For pottery, terracotta, wood, or everyday crafts: warm sunlit rustic wooden table under INR 500; clean modern stone surface for INR 500 to 1500; cream marble pedestal with golden boutique lighting above INR 1500. "
+        "- For sarees, clothing, or jewelry: soft ivory linen drape with daylight under INR 1500; luxury velvet and marble boutique display above INR 1500. "
         "4) Plan ONE generative retouch using replace_from, replace_to, and preserve_geometry (ONLY plain letters and spaces): "
         "- Case A (Hands, arms, fingers, or people touching/inside the product): set replace_from to 'human hands and arms', "
-        "set replace_to to a tasteful decorative replacement fitting the product (for example for a pot or vase: "
+        "set replace_to to a tasteful decorative replacement fitting the product (for a pot or vase: "
         "'fresh orange marigold flowers and green leaves arranged neatly inside the clean clay rim'; "
         "for other items: 'clean finished product edge with subtle craft accent'), and set preserve_geometry to false. "
-        "- Case B (No hands/people, but the product has dust, dirt, dents, scratches, smudges, or dull lighting): "
+        "- Case B (No hands/people, but the product has dust, dirt, dents, scratches, scuffs, smudges, or flat lighting): "
         "set replace_from to a 2 to 4 word name of the product (e.g. 'earbuds and charging case'), "
-        "set replace_to to a 7 to 12 word brand-new flawless studio version keeping the exact original colors and key features "
-        "(e.g. 'brand new spotless smooth matte dark navy gaming earbuds case with glowing blue LED'), "
+        "set replace_to to a 9 to 14 word factory-new commercial photography description keeping the exact colors and signature features "
+        "(e.g. 'brand new pristine spotless smooth matte navy gaming earbuds inside dent free case with crisp glowing cyan LED'), "
         "and set preserve_geometry to true. "
-        "- Case C (Already spotless and unobstructed): set replace_from and replace_to to empty string '' and preserve_geometry to true."
+        "- Case C (Already spotless studio quality and unobstructed): set replace_from and replace_to to '' and preserve_geometry to true."
     )
     return _generate_structured(
         contents=[
@@ -156,7 +163,8 @@ def generate_studio_image(
     else:
         retouch_clause = (
             "Completely restore the product surface to brand-new factory condition: "
-            "remove all dust particles, dents, scuffs, scratches, lint, smudges, and harsh flash glare. "
+            "remove all dust particles, dents, scuffs, scratches, lint, smudges, and harsh flash glare, "
+            "making matte or glossy finishes look smooth, crisp, and freshly manufactured. "
         )
 
     edit_prompt = (
@@ -164,7 +172,7 @@ def generate_studio_image(
         "Keep the exact same product design, proportions, colors, and signature features faithful to the original. "
         f"{retouch_clause}"
         f"Place the restored product naturally onto this background scene tailored for an INR {price_inr} item: {bg_scene_prompt}. "
-        "Use crisp studio lighting, natural soft contact shadows, smooth textures, and rich balanced colors. "
+        "Use crisp studio key and rim lighting, natural soft contact shadows, sharp high-resolution textures, and rich balanced contrast. "
         "Do not add any text, labels, borders, or watermarks."
     )
 
