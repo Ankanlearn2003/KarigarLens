@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KarigarLens — 10-Second Voice-to-Storefront AI Studio</title>
+  <title>KarigarLens — Voice-to-Storefront Studio</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
@@ -26,76 +26,64 @@
 <body class="bg-slate-950 text-slate-100 min-h-screen selection:bg-amber-500/30">
 
   <!-- Navbar -->
-  <nav class="sticky top-0 z-40 backdrop-blur-md bg-slate-950/85 border-b border-slate-800">
+  <nav class="sticky top-0 z-40 backdrop-blur-md bg-slate-950/90 border-b border-slate-800/80">
     <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center font-bold text-slate-950 text-lg shadow-lg shadow-orange-500/20">K</div>
-        <div>
-          <span class="font-bold text-lg tracking-tight">Karigar<span class="text-amber-400">Lens</span></span>
-          <span class="hidden sm:inline-block ml-2 text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">MLH Hack Days 2026</span>
-        </div>
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center font-bold text-slate-950 text-lg">K</div>
+        <span class="font-bold text-lg tracking-tight">Karigar<span class="text-amber-400">Lens</span></span>
       </div>
       <div class="flex items-center gap-2 text-xs">
-        <span id="apiHealthBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Connecting API...
-        </span>
-        <a href="https://karigarlens.onrender.com/docs" target="_blank" class="hidden md:inline-block px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 font-medium transition">API Docs ↗</a>
-        <a href="https://github.com/Ankanlearn2003/KarigarLens" target="_blank" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 font-medium transition">GitHub ↗</a>
+        <a href="https://github.com/Ankanlearn2003/KarigarLens" target="_blank" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 font-medium transition">GitHub ↗</a>
       </div>
     </div>
   </nav>
 
   <!-- Hero -->
-  <header class="max-w-6xl mx-auto px-4 pt-9 pb-7 text-center">
-    <div id="modeBanner" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-medium mb-4">
-      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-      Live Full-Stack Prototype • FastAPI + Google Gemini + Cloudinary GenAI
-    </div>
+  <header class="max-w-6xl mx-auto px-4 pt-8 pb-6 text-center">
     <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight max-w-3xl mx-auto">
-      Turn any messy shop photo & voice note into a
-      <span class="bg-gradient-to-r from-amber-300 via-orange-400 to-rose-400 bg-clip-text text-transparent">Studio Storefront</span> in 10 seconds
+      Turn any shop photo & voice note into a
+      <span class="text-amber-400">Studio Storefront</span>
     </h1>
-    <p class="text-slate-400 mt-3 max-w-2xl mx-auto text-sm sm:text-base">
-      Built for local artisans, handloom weavers, and small shopkeepers. Upload any phone photo to run live <strong>Google Gemini</strong> vision + multilingual copy and <strong>Cloudinary Generative AI</strong> studio transformations.
+    <p class="text-slate-400 mt-3 max-w-xl mx-auto text-sm sm:text-base">
+      Built for local artisans, weavers, and small shopkeepers. Upload a phone photo and describe your item to get a clean studio shot, multilingual listing, and WhatsApp catalog card.
     </p>
   </header>
 
-  <!-- Main Studio Workspace -->
+  <!-- Main Workspace -->
   <main class="max-w-6xl mx-auto px-4 pb-16 grid lg:grid-cols-12 gap-6">
 
     <!-- Left Panel: Input -->
-    <section class="lg:col-span-5 bg-slate-900/80 border border-slate-800 rounded-2xl p-5 flex flex-col gap-5 shadow-xl">
+    <section class="lg:col-span-5 bg-slate-900/80 border border-slate-800 rounded-2xl p-5 flex flex-col gap-5">
       <div>
         <div class="flex items-center justify-between mb-2">
           <h2 class="font-semibold text-sm uppercase tracking-wider text-amber-400">1. Product Photo</h2>
           <span id="fileNameTag" class="text-xs text-slate-400 truncate max-w-[180px]">Sample: Clay Cup</span>
         </div>
 
-        <label class="block border-2 border-dashed border-slate-700 hover:border-amber-400/70 rounded-xl p-4 text-center cursor-pointer transition bg-slate-950/60">
+        <label class="block border-2 border-dashed border-slate-700 hover:border-amber-400/70 rounded-xl p-5 text-center cursor-pointer transition bg-slate-950/60">
           <input id="photoInput" type="file" accept="image/*" class="hidden" />
-          <div class="text-2xl mb-1">📸</div>
-          <p class="text-sm font-medium text-slate-200">Click to upload a real product photo</p>
-          <p class="text-xs text-slate-500 mt-0.5">JPG, PNG, WebP — runs live on Gemini + Cloudinary</p>
+          <p class="text-sm font-medium text-slate-200">Click to upload a product photo</p>
+          <p class="text-xs text-slate-500 mt-1">JPG, PNG, or WebP</p>
         </label>
 
         <div class="grid grid-cols-3 gap-2 mt-3">
-          <button onclick="loadSample('cup')" class="px-2.5 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">🏺 Clay Cup</button>
-          <button onclick="loadSample('saree')" class="px-2.5 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">🧣 Kantha Saree</button>
-          <button onclick="loadSample('diya')" class="px-2.5 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">🪔 Brass Diya</button>
+          <button onclick="loadSample('cup')" class="px-2.5 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">Clay Cup</button>
+          <button onclick="loadSample('saree')" class="px-2.5 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">Kantha Saree</button>
+          <button onclick="loadSample('diya')" class="px-2.5 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">Brass Diya</button>
         </div>
       </div>
 
       <!-- Voice Note & Price -->
       <div>
         <div class="flex items-center justify-between mb-2">
-          <h2 class="font-semibold text-sm uppercase tracking-wider text-amber-400">2. Voice Note (BN / HI / EN)</h2>
-          <button id="micBtn" onclick="startVoice()" class="text-xs px-2.5 py-1 rounded-full bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition">🎙 Speak Live</button>
+          <h2 class="font-semibold text-sm uppercase tracking-wider text-amber-400">2. Product Details (BN / HI / EN)</h2>
+          <button id="micBtn" onclick="startVoice()" class="text-xs px-2.5 py-1 rounded-full bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition">🎙 Speak</button>
         </div>
-        <textarea id="voiceText" rows="3" class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none p-3 text-sm text-slate-100" placeholder="Speak or type e.g. 'হাতে তৈরি মাটির চায়ের কাপ, দাম ১৫০ টাকা'">হাতে তৈরি কৃষ্ণনগরের মাটির চায়ের কাপ, ৪ পিস সেট, দাম ১৫০ টাকা</textarea>
+        <textarea id="voiceText" rows="3" class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none p-3 text-sm text-slate-100" placeholder="Speak or type product details...">হাতে তৈরি কৃষ্ণনগরের মাটির চায়ের কাপ, ৪ পিস সেট, দাম ১৫০ টাকা</textarea>
 
-        <div class="flex items-center gap-2 mt-2">
+        <div class="flex items-center gap-2 mt-2.5">
           <label class="text-xs text-slate-400 whitespace-nowrap">Price (₹):</label>
-          <input id="priceInput" type="text" value="150" class="w-24 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs text-amber-300 font-semibold focus:border-amber-400 focus:outline-none" />
+          <input id="priceInput" type="text" value="150" class="w-24 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-amber-300 font-semibold focus:border-amber-400 focus:outline-none" />
           <div class="flex flex-wrap gap-1 ml-auto">
             <button onclick="setVoice('হাতে তৈরি কৃষ্ণনগরের মাটির চায়ের কাপ, ৪ পিস সেট, দাম ১৫০ টাকা', '150')" class="text-[11px] px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">বাংলা</button>
             <button onclick="setVoice('हाथ से बुनी हुई शुद्ध कॉटन कांथा साड़ी, कीमत 1850 रुपये', '1850')" class="text-[11px] px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">हिन्दी</button>
@@ -104,71 +92,56 @@
         </div>
       </div>
 
-      <!-- Run Live Pipeline Button -->
-      <button id="runBtn" onclick="runLivePipeline()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-bold text-sm shadow-lg shadow-orange-500/20 transition flex items-center justify-center gap-2">
-        ✨ Transform Live with Gemini + Cloudinary
+      <!-- Submit Button -->
+      <button id="runBtn" onclick="runLivePipeline()" class="w-full py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm transition flex items-center justify-center gap-2 mt-auto">
+        Create Storefront Listing
       </button>
-
-      <!-- Live Pipeline Status -->
-      <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 space-y-2 text-xs">
-        <div class="flex items-center justify-between mb-1">
-          <p class="font-semibold text-slate-300">Live AI Pipeline Status</p>
-          <span id="modelUsedTag" class="text-[11px] font-mono text-blue-300">Ready</span>
-        </div>
-        <div id="step1" class="flex items-center justify-between text-slate-500"><span>1. Upload to KarigarLens Render API</span><span class="status-tag">Ready</span></div>
-        <div id="step2" class="flex items-center justify-between text-slate-500"><span>2. Gemini Vision Audit + EN/BN/HI Copy</span><span class="status-tag">Ready</span></div>
-        <div id="step3" class="flex items-center justify-between text-slate-500"><span>3. Cloudinary GenAI Studio Backdrop</span><span class="status-tag">Ready</span></div>
-        <div id="step4" class="flex items-center justify-between text-slate-500"><span>4. WhatsApp Catalog Flyer Overlay</span><span class="status-tag">Ready</span></div>
-      </div>
     </section>
 
     <!-- Right Panel: Output -->
     <section class="lg:col-span-7 flex flex-col gap-5">
 
       <!-- Before / After Studio Slider -->
-      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 shadow-xl">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <h2 class="font-bold text-base">Cloudinary Generative Studio — Before / After</h2>
-            <p id="auditTipText" class="text-xs text-slate-400">Drag the slider left & right to compare raw photo vs. studio upgrade</p>
-          </div>
-          <span class="text-[11px] font-mono px-2 py-1 rounded bg-sky-500/10 text-sky-300 border border-sky-500/30">e_gen_background_replace,e_enhance</span>
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5">
+        <div class="mb-3">
+          <h2 class="font-bold text-base">Studio Preview — Before / After</h2>
+          <p id="auditTipText" class="text-xs text-slate-400 mt-0.5">Drag the slider left and right to compare the original photo with the studio shot.</p>
         </div>
 
         <div class="relative w-full aspect-[16/10] rounded-xl overflow-hidden border border-slate-700 bg-slate-950 select-none">
           <img id="afterImg" alt="Studio enhanced product" class="absolute inset-0 w-full h-full object-cover" />
-          <img id="beforeImg" alt="Raw phone photo" class="absolute inset-0 w-full h-full object-cover" style="clip-path: inset(0 50% 0 0);" />
+          <img id="beforeImg" alt="Original product photo" class="absolute inset-0 w-full h-full object-cover" style="clip-path: inset(0 50% 0 0);" />
 
-          <div id="studioLoadingOverlay" class="hidden absolute inset-0 bg-slate-950/70 backdrop-blur-sm z-10 flex flex-col items-center justify-center text-center px-4">
+          <div id="studioLoadingOverlay" class="hidden absolute inset-0 bg-slate-950/75 backdrop-blur-sm z-10 flex flex-col items-center justify-center text-center px-4">
             <div class="w-8 h-8 border-2 border-amber-400 border-t-transparent rounded-full animate-spin mb-2"></div>
-            <p id="studioLoadingText" class="text-xs font-semibold text-amber-300">Generating Cloudinary AI Studio Backdrop...</p>
+            <p id="studioLoadingText" class="text-xs font-medium text-amber-300">Preparing studio preview...</p>
           </div>
 
-          <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-slate-950/80 text-xs font-semibold text-rose-300 border border-rose-500/40">BEFORE • Raw Shop Photo</span>
-          <span class="absolute top-3 right-3 px-2.5 py-1 rounded-md bg-slate-950/80 text-xs font-semibold text-emerald-300 border border-emerald-500/40">AFTER • Cloudinary Studio</span>
+          <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-slate-950/80 text-xs font-medium text-slate-200 border border-slate-700">Before</span>
+          <span class="absolute top-3 right-3 px-2.5 py-1 rounded-md bg-slate-950/80 text-xs font-medium text-emerald-300 border border-emerald-500/40">After</span>
 
-          <div id="sliderLine" class="slider-handle absolute top-0 bottom-0 w-0.5 bg-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.9)]" style="left: 50%;">
+          <div id="sliderLine" class="slider-handle absolute top-0 bottom-0 w-0.5 bg-amber-400" style="left: 50%;">
             <div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-9 h-9 rounded-full bg-amber-400 text-slate-950 font-bold flex items-center justify-center shadow-lg text-sm">↔</div>
           </div>
           <input id="baSlider" type="range" min="0" max="100" value="50" class="ba-range absolute inset-0 w-full h-full z-20" />
         </div>
 
-        <!-- Gemini Audit Metrics -->
+        <!-- Photo Metrics -->
         <div class="grid grid-cols-3 gap-3 mt-4">
           <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-            <p class="text-[11px] text-slate-400">Raw Lighting Score</p>
+            <p class="text-[11px] text-slate-400">Photo Lighting</p>
             <p id="metricLighting" class="text-lg font-bold text-amber-400">4 / 10</p>
-            <p class="text-[11px] text-emerald-400">Studio calibrated</p>
+            <p class="text-[11px] text-slate-500">Original capture</p>
           </div>
           <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
             <p class="text-[11px] text-slate-400">Background Clutter</p>
             <p id="metricClutter" class="text-lg font-bold text-rose-400">High</p>
-            <p class="text-[11px] text-emerald-400">Replaced w/ Studio</p>
+            <p class="text-[11px] text-emerald-400">Cleaned up</p>
           </div>
           <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
             <p class="text-[11px] text-slate-400">Suggested Price</p>
-            <p id="metricPrice" class="text-lg font-bold text-sky-300">₹150</p>
-            <p class="text-[11px] text-slate-400">Gemini INR guidance</p>
+            <p id="metricPrice" class="text-lg font-bold text-slate-100">₹150</p>
+            <p class="text-[11px] text-slate-500">Market estimate</p>
           </div>
         </div>
       </div>
@@ -178,7 +151,7 @@
         <div class="md:col-span-7 bg-slate-900/80 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-3">
-              <h3 class="font-bold text-sm">Gemini Multilingual Catalog</h3>
+              <h3 class="font-bold text-sm">Product Listing</h3>
               <div class="flex gap-1 text-xs">
                 <button onclick="switchLang('en')" id="tab-en" class="lang-tab px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-semibold">EN</button>
                 <button onclick="switchLang('bn')" id="tab-bn" class="lang-tab px-2.5 py-1 rounded-md bg-slate-800 text-slate-300">বাংলা</button>
@@ -191,7 +164,7 @@
             </p>
             <div id="listingTags" class="flex flex-wrap gap-1.5 mt-3"></div>
           </div>
-          <button onclick="copyListing()" id="copyBtn" class="mt-4 w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold transition">📋 Copy Listing Text</button>
+          <button onclick="copyListing()" id="copyBtn" class="mt-4 w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold transition">Copy Listing Text</button>
         </div>
 
         <!-- WhatsApp Flyer -->
@@ -199,17 +172,17 @@
           <div>
             <h3 class="font-bold text-sm mb-2">WhatsApp Catalog Card</h3>
             <canvas id="flyerCanvas" width="540" height="540" class="w-full rounded-xl border border-slate-700 bg-slate-950"></canvas>
-            <img id="liveFlyerImg" alt="Cloudinary WhatsApp Flyer" class="hidden w-full aspect-square object-cover rounded-xl border border-slate-700 bg-slate-950" />
+            <img id="liveFlyerImg" alt="WhatsApp Catalog Card" class="hidden w-full aspect-square object-cover rounded-xl border border-slate-700 bg-slate-950" />
           </div>
-          <button onclick="downloadFlyer()" class="mt-3 w-full py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">⬇ Open / Download Flyer</button>
+          <button onclick="downloadFlyer()" class="mt-3 w-full py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">Download Flyer</button>
         </div>
       </div>
 
     </section>
   </main>
 
-  <footer class="border-t border-slate-800 py-6 text-center text-xs text-slate-500">
-    KarigarLens • Built for MLH Hack Days 2026 @ GDG On Campus TIEM Habra • Powered by Google Gemini & Cloudinary
+  <footer class="border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
+    KarigarLens • Built for local artisans & small businesses
   </footer>
 
   <script>
@@ -265,33 +238,6 @@
     let liveFlyerUrl = null;
     let activeListing = SAMPLES.cup.copy;
 
-    // Wake up Render backend immediately on page load
-    async function checkBackendHealth() {
-      const badge = document.getElementById("apiHealthBadge");
-      try {
-        const res = await fetch(`${API_BASE}/`);
-        const data = await res.json();
-        if (data.status === "live") {
-          badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
-          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Live API Ready`;
-        }
-      } catch {
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Waking Server...`;
-      }
-    }
-
-    function setStep(id, state, label) {
-      const el = document.getElementById(id);
-      const colors = {
-        idle: "text-slate-500",
-        running: "text-amber-300 font-medium",
-        done: "text-emerald-400 font-medium",
-        warn: "text-rose-300 font-medium"
-      };
-      el.className = `flex items-center justify-between ${colors[state]}`;
-      el.querySelector(".status-tag").textContent = label;
-    }
-
     function createSampleCanvas(sample, isStudio) {
       const c = document.createElement("canvas");
       c.width = 800; c.height = 500;
@@ -336,8 +282,8 @@
         ctx.fillStyle = "#f59e0b"; ctx.beginPath(); ctx.roundRect(24, 480, 140, 42, 10); ctx.fill();
         ctx.fillStyle = "#0f172a"; ctx.font = "bold 22px system-ui, sans-serif";
         ctx.fillText(`₹${price}`, 44, 509);
-        ctx.fillStyle = "#38bdf8"; ctx.font = "13px monospace";
-        ctx.fillText("KarigarLens × Cloudinary", 325, 508);
+        ctx.fillStyle = "#94a3b8"; ctx.font = "13px system-ui, sans-serif";
+        ctx.fillText("KarigarLens", 435, 508);
       };
       img.src = imgUrl;
     }
@@ -401,24 +347,41 @@
 
     function startVoice() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { alert("Browser voice capture is unsupported here — type or click a sample below!"); return; }
+      if (!SR) { alert("Voice input is not supported in this browser — type your note instead."); return; }
       const rec = new SR();
       rec.lang = "en-IN";
       const btn = document.getElementById("micBtn");
-      btn.textContent = "🔴 Listening...";
+      btn.textContent = "Listening...";
       rec.onresult = (e) => {
         document.getElementById("voiceText").value = e.results[0][0].transcript;
-        btn.textContent = "🎙 Speak Live";
+        btn.textContent = "🎙 Speak";
       };
-      rec.onerror = () => { btn.textContent = "🎙 Speak Live"; };
+      rec.onerror = () => { btn.textContent = "🎙 Speak"; };
       rec.start();
     }
 
+    async function compressToJpeg(blobOrFile, maxDim = 1024, quality = 0.8) {
+      try {
+        const bitmap = await createImageBitmap(blobOrFile);
+        const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(bitmap.width * scale);
+        canvas.height = Math.round(bitmap.height * scale);
+        canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        const compressedBlob = await new Promise(resolve =>
+          canvas.toBlob(resolve, "image/jpeg", quality)
+        );
+        return new File([compressedBlob], "product.jpg", { type: "image/jpeg" });
+      } catch {
+        return blobOrFile;
+      }
+    }
+
     async function getUploadBlob() {
-      if (selectedFile) return selectedFile;
+      if (selectedFile) return await compressToJpeg(selectedFile);
       const res = await fetch(document.getElementById("beforeImg").src);
       const blob = await res.blob();
-      return new File([blob], "sample-product.png", { type: "image/png" });
+      return await compressToJpeg(blob);
     }
 
     async function runLivePipeline() {
@@ -426,14 +389,9 @@
       const overlay = document.getElementById("studioLoadingOverlay");
       const overlayText = document.getElementById("studioLoadingText");
       btn.disabled = true;
-      btn.textContent = "⏳ Running Live Gemini + Cloudinary Pipeline...";
+      btn.textContent = "Creating storefront...";
       overlay.classList.remove("hidden");
-      overlayText.textContent = "Calling Render API → Google Gemini + Cloudinary...";
-
-      setStep("step1", "running", "Uploading...");
-      setStep("step2", "running", "Analyzing...");
-      setStep("step3", "idle", "Waiting");
-      setStep("step4", "idle", "Waiting");
+      overlayText.textContent = "Enhancing photo and generating listing...";
 
       try {
         const fileToUpload = await getUploadBlob();
@@ -450,20 +408,14 @@
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.json();
 
-        setStep("step1", "done", "✓ Sent");
-        setStep("step2", data.mode?.gemini === "live" ? "done" : "warn", data.mode?.gemini === "live" ? "✓ Live" : "Fallback");
-        document.getElementById("modelUsedTag").textContent = data.gemini_model_used || "fallback";
-
-        // Update Audit Metrics
         if (data.audit) {
           document.getElementById("metricLighting").textContent = `${data.audit.lighting_score} / 10`;
           document.getElementById("metricClutter").textContent = data.audit.background_clutter ? "High" : "Low";
           if (data.audit.improvement_tip) {
-            document.getElementById("auditTipText").textContent = `Gemini Audit: ${data.audit.improvement_tip}`;
+            document.getElementById("auditTipText").textContent = `Photo tip: ${data.audit.improvement_tip}`;
           }
         }
 
-        // Update Multilingual Listing
         if (data.listing) {
           const cleanPrice = String(data.listing.suggested_price_inr || document.getElementById("priceInput").value).replace(/^₹/, "");
           document.getElementById("metricPrice").textContent = `₹${cleanPrice}`;
@@ -476,50 +428,41 @@
           switchLang(currentLang);
         }
 
-        // Update Cloudinary Studio & WhatsApp Flyer
         if (data.media?.studio_url) {
-          setStep("step3", "running", "Rendering AI...");
-          overlayText.textContent = "Cloudinary GenAI is rendering studio lighting (takes ~5–10s)...";
+          overlayText.textContent = "Rendering studio background...";
           loadCloudinaryWithRetry(
             document.getElementById("afterImg"),
             data.media.studio_url,
             data.media.original_url,
-            (ok) => {
+            () => {
               overlay.classList.add("hidden");
-              setStep("step3", ok ? "done" : "warn", ok ? "✓ Live Studio" : "Original Loaded");
               setSlider(22);
             }
           );
         } else {
           overlay.classList.add("hidden");
-          setStep("step3", "warn", "Preview");
         }
 
         if (data.media?.whatsapp_flyer_url) {
-          setStep("step4", "running", "Building Flyer...");
           liveFlyerUrl = data.media.whatsapp_flyer_url;
           const flyerEl = document.getElementById("liveFlyerImg");
           loadCloudinaryWithRetry(
             flyerEl,
             data.media.whatsapp_flyer_url,
-            data.media.original_url,
-            (ok) => {
+            data.media.studio_url || data.media.original_url,
+            () => {
               document.getElementById("flyerCanvas").classList.add("hidden");
               flyerEl.classList.remove("hidden");
-              setStep("step4", ok ? "done" : "warn", ok ? "✓ Live Flyer" : "Fallback");
             }
           );
-        } else {
-          setStep("step4", "done", "✓ Local Card");
         }
       } catch (err) {
         console.error(err);
         overlay.classList.add("hidden");
-        setStep("step1", "warn", "API Sleeping — Retry");
-        alert("The Render free server may be waking up (~30s). Click Transform again in a moment!");
+        alert("Server is waking up — please click Create Storefront Listing again in a few seconds.");
       } finally {
         btn.disabled = false;
-        btn.textContent = "✨ Transform Live with Gemini + Cloudinary";
+        btn.textContent = "Create Storefront Listing";
       }
     }
 
@@ -548,8 +491,8 @@
       const text = `${document.getElementById("listingTitle").textContent}\n\n${document.getElementById("listingDesc").textContent}`;
       navigator.clipboard.writeText(text);
       const btn = document.getElementById("copyBtn");
-      btn.textContent = "✅ Copied to Clipboard!";
-      setTimeout(() => btn.textContent = "📋 Copy Listing Text", 1800);
+      btn.textContent = "Copied!";
+      setTimeout(() => btn.textContent = "Copy Listing Text", 1800);
     }
 
     function downloadFlyer() {
@@ -558,13 +501,13 @@
         return;
       }
       const link = document.createElement("a");
-      link.download = "KarigarLens-whatsapp-flyer.png";
+      link.download = "KarigarLens-catalog-card.png";
       link.href = document.getElementById("flyerCanvas").toDataURL("image/png");
       link.click();
     }
 
     loadSample("cup");
-    checkBackendHealth();
+    fetch(`${API_BASE}/health`).catch(() => {});
   </script>
 </body>
 </html>
