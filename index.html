@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KarigarLens — Voice-to-Storefront Studio</title>
-  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="icon" type="image/png" href="logo.png?v=2" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
@@ -116,8 +116,8 @@
         </div>
 
         <div class="relative w-full aspect-[16/10] rounded-xl overflow-hidden border border-slate-700 bg-slate-950 select-none">
-          <img id="afterImg" alt="Studio enhanced product" class="absolute inset-0 w-full h-full object-cover" />
-          <img id="beforeImg" alt="Original product photo" class="absolute inset-0 w-full h-full object-cover" style="clip-path: inset(0 50% 0 0);" />
+          <img id="afterImg" alt="Studio enhanced product" class="absolute inset-0 w-full h-full object-contain" />
+          <img id="beforeImg" alt="Original product photo" class="absolute inset-0 w-full h-full object-contain" style="clip-path: inset(0 50% 0 0);" />
 
           <div id="studioLoadingOverlay" class="hidden absolute inset-0 bg-slate-950/75 backdrop-blur-sm z-10 flex flex-col items-center justify-center text-center px-4">
             <div class="w-8 h-8 border-2 border-amber-400 border-t-transparent rounded-full animate-spin mb-2"></div>
@@ -300,7 +300,7 @@
       const target = attempt === 0 ? url : `${url}${separator}retry=${attempt}&t=${Date.now()}`;
       imgEl.onload = () => { if (onDone) onDone(true); };
       imgEl.onerror = () => {
-        if (attempt < 5) {
+        if (attempt < 14) {
           setTimeout(() => loadCloudinaryWithRetry(imgEl, url, fallbackUrl, onDone, attempt + 1), 2500);
         } else {
           if (fallbackUrl) imgEl.src = fallbackUrl;
@@ -367,7 +367,7 @@
       rec.start();
     }
 
-    async function compressToJpeg(blobOrFile, maxDim = 640, quality = 0.72) {
+    async function compressToJpeg(blobOrFile, maxDim = 1080, quality = 0.9) {
       try {
         const bitmap = await createImageBitmap(blobOrFile);
         const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
@@ -404,7 +404,7 @@
         const fileToUpload = await getUploadBlob();
         const formData = new FormData();
         formData.append("image", fileToUpload);
-        formData.append("voice_transcript", document.getElementById("voiceText").value.trim() || "Handcrafted local artisan product");
+        formData.append("voice_transcript", document.getElementById("voiceText").value.trim());
         formData.append("price_inr", document.getElementById("priceInput").value.trim() || "250");
 
         const response = await fetch(`${API_BASE}/api/transform`, {
@@ -481,17 +481,40 @@
 
     document.getElementById("baSlider").addEventListener("input", (e) => setSlider(e.target.value));
 
-    document.getElementById("photoInput").addEventListener("change", (e) => {
+    document.getElementById("photoInput").addEventListener("change", async (e) => {
       const file = e.target.files[0];
       if (!file) return;
       selectedFile = file;
       document.getElementById("fileNameTag").textContent = file.name;
+
       const reader = new FileReader();
       reader.onload = (ev) => {
         document.getElementById("beforeImg").src = ev.target.result;
         document.getElementById("afterImg").src = ev.target.result;
       };
       reader.readAsDataURL(file);
+
+      // Auto-generate product details & suggested price from the uploaded photo
+      const voiceBox = document.getElementById("voiceText");
+      const priceBox = document.getElementById("priceInput");
+      voiceBox.value = "";
+      voiceBox.placeholder = "Detecting product and writing details...";
+
+      try {
+        const tinyFile = await compressToJpeg(file, 512, 0.7);
+        const fd = new FormData();
+        fd.append("image", tinyFile);
+        const res = await fetch(`${API_BASE}/api/auto-prompt`, { method: "POST", body: fd });
+        if (res.ok) {
+          const info = await res.json();
+          if (info.product_prompt) voiceBox.value = info.product_prompt;
+          if (info.suggested_price_inr) priceBox.value = info.suggested_price_inr;
+        }
+      } catch (err) {
+        console.error("Auto-prompt skipped:", err);
+      } finally {
+        voiceBox.placeholder = "Speak or type product details...";
+      }
     });
 
     function copyListing() {
