@@ -10,7 +10,7 @@ load_dotenv()
 app = FastAPI(
     title="KarigarLens API",
     description="Voice-to-Storefront Studio powered by Google Gemini & Cloudinary",
-    version="0.6.1",
+    version="0.6.2",
 )
 
 app.add_middleware(
@@ -96,6 +96,26 @@ def list_available_models():
         return {"count": len(names), "models": names[:35]}
     except Exception as exc:
         return {"error": f"{type(exc).__name__}: {exc}"}
+
+
+@app.post("/api/auto-prompt")
+async def auto_prompt(image: UploadFile = File(...)):
+    if not _has_gemini_key():
+        return {"product_prompt": "", "suggested_price_inr": ""}
+    try:
+        from services.gemini_engine import describe_product_quick
+
+        image_bytes = await image.read()
+        mime_type = image.content_type or "image/jpeg"
+        quick = describe_product_quick(image_bytes, mime_type=mime_type)
+        clean_price = "".join(ch for ch in str(quick.suggested_price_inr) if ch.isdigit()) or "250"
+        return {
+            "product_prompt": quick.product_prompt,
+            "suggested_price_inr": clean_price,
+        }
+    except Exception as exc:
+        print(f"[KarigarLens] auto-prompt failed: {exc}")
+        return {"product_prompt": "", "suggested_price_inr": ""}
 
 
 @app.post("/api/transform")
