@@ -1,3 +1,4 @@
+import asyncio
 import os
 import tempfile
 import traceback
@@ -10,7 +11,7 @@ load_dotenv()
 app = FastAPI(
     title="KarigarLens API",
     description="Voice-to-Storefront Studio powered by Google Gemini & Cloudinary",
-    version="0.6.2",
+    version="0.6.3",
 )
 
 app.add_middleware(
@@ -67,7 +68,7 @@ def _fallback_bg_prompt(price_inr: str) -> str:
     return "warm sunlit rustic wooden table with soft natural morning light"
 
 
-@app.get("/")
+@app.api_route("/", methods=["GET", "HEAD"])
 def root():
     return {
         "service": "KarigarLens Backend API",
@@ -78,7 +79,7 @@ def root():
     }
 
 
-@app.get("/health")
+@app.api_route("/health", methods=["GET", "HEAD"])
 def health():
     return {"status": "ok"}
 
@@ -107,7 +108,9 @@ async def auto_prompt(image: UploadFile = File(...)):
 
         image_bytes = await image.read()
         mime_type = image.content_type or "image/jpeg"
-        quick = describe_product_quick(image_bytes, mime_type=mime_type)
+        quick = await asyncio.to_thread(
+            describe_product_quick, image_bytes, mime_type=mime_type
+        )
         clean_price = "".join(ch for ch in str(quick.suggested_price_inr) if ch.isdigit()) or "250"
         return {
             "product_prompt": quick.product_prompt,
@@ -139,7 +142,8 @@ async def transform_product(
         try:
             from services.gemini_engine import analyze_product
 
-            analysis, gemini_model_used = analyze_product(
+            analysis, gemini_model_used = await asyncio.to_thread(
+                analyze_product,
                 image_bytes,
                 voice_transcript=voice_transcript,
                 price_inr=price_inr,
@@ -164,7 +168,8 @@ async def transform_product(
         try:
             from services.gemini_engine import generate_studio_image
 
-            studio_image_bytes, _, image_model_used = generate_studio_image(
+            studio_image_bytes, _, image_model_used = await asyncio.to_thread(
+                generate_studio_image,
                 image_bytes=image_bytes,
                 bg_scene_prompt=bg_scene_prompt,
                 price_inr=price_inr,
@@ -193,7 +198,8 @@ async def transform_product(
                 tmp.write(image_bytes)
                 tmp_path = tmp.name
 
-            media = upload_and_transform_product(
+            media = await asyncio.to_thread(
+                upload_and_transform_product,
                 file_path=tmp_path,
                 title=listing.get("short_title") or listing["title_en"],
                 price_inr=price_inr,
@@ -249,7 +255,7 @@ async def semantic_search(query: str = Form(...)):
         try:
             from services.gemini_engine import embed_product_for_search
 
-            vector = embed_product_for_search(query)
+            vector = await asyncio.to_thread(embed_product_for_search, query)
             return {"query": query, "embedding_dims": len(vector), "mode": "live"}
         except Exception as exc:
             return {"query": query, "mode": "error", "error": f"{type(exc).__name__}: {exc}"}
